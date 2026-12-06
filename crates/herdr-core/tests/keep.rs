@@ -443,7 +443,7 @@ fn shows_what_was_left(setting: Option<bool>, lose: impl Fn(&Session, &serde_jso
     let old = get(&s, &t)["pid"].as_i64().unwrap();
     lose(&s, &s.json(&["server", "status"]));
     wait_until("new shell", || get(&s, &t)["pid"].as_i64().is_some_and(|p| p != old));
-    s.json(&["send", &t, "echo after-$((1+1))"]);
+    s.json(&["send", &t, "printf 'after-%s\\n' 2"]);
     wait_until("new shell answers", || text(&s, &t).contains("after-2"));
     let text = text(&s, &t);
     if setting == Some(true) {
@@ -465,7 +465,7 @@ fn shows_what_was_left(setting: Option<bool>, lose: impl Fn(&Session, &serde_jso
         }
         wait_until("core gone", || !s.connect_ok());
         wait_until("new shell", || get(&s, &t)["pid"].as_i64().is_some_and(|p| p != old));
-        s.json(&["send", &t, "echo after-$((2+1))"]);
+        s.json(&["send", &t, "printf 'after-%s\\n' 3"]);
         wait_until("new shell answers", || common::text(&s, &t).contains("after-3"));
         let text = common::text(&s, &t);
         assert!(!text.contains("left-on-screen") && !text.contains("this is a new shell"), "{text:?}");
@@ -492,7 +492,7 @@ fn a_saved_screen_comes_back_once_not_after_a_later_loss_that_saved_nothing() {
     }
     wait_until("core gone", || !s.connect_ok());
     wait_until("new shell", || get(&s, &t)["pid"].as_i64().is_some_and(|p| p != old));
-    s.json(&["send", &t, "echo after-$((1+1))"]);
+    s.json(&["send", &t, "printf 'after-%s\\n' 2"]);
     wait_until("new shell answers", || text(&s, &t).contains("after-2"));
     assert!(!text(&s, &t).contains("before-the-update"), "a screen from before the update came back");
 }
